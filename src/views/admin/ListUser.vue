@@ -7,6 +7,7 @@ import CreateUser from '@/views/admin/CreateUser.vue'
 import ViewUser from '@/views/admin/ViewUser.vue'
 import EditUser from '@/views/admin/EditUser.vue'
 import DeactivateUserConfirmModal from '@/components/DeactivateUserConfirmModal.vue'
+import SuccessPopup from '@/components/SuccessPopup.vue'
 
 const userStore = useUserStore()
 
@@ -24,6 +25,9 @@ const showDeactivateModal = ref(false)
 const deactivatingUser = ref<User | null>(null)
 const isDeactivating = ref(false)
 const selectedUser = ref<User | null>(null)
+const showDeactivateSuccessPopup = ref(false)
+const deactivateSuccessTitle = ref('')
+const deactivateSuccessMessage = ref('')
 
 onMounted(async () => {
   await userStore.fetchUsers()
@@ -124,9 +128,14 @@ async function deactivateUser() {
   if (!deactivatingUser.value) return
 
   isDeactivating.value = true
+  const namaUser = deactivatingUser.value.nama
   try {
     await userStore.deactivateUser(deactivatingUser.value.userId)
     closeDeactivateConfirm()
+
+    deactivateSuccessTitle.value = 'Pengguna berhasil dinonaktifkan!'
+    deactivateSuccessMessage.value = `Akun ${namaUser} sudah dinonaktifkan.`
+    showDeactivateSuccessPopup.value = true
   } catch (error) {
     console.error('Gagal menonaktifkan user', error)
   } finally {
@@ -317,6 +326,13 @@ async function onUserSaved() {
       :loading="isDeactivating"
       @cancel="closeDeactivateConfirm"
       @confirm="deactivateUser"
+    />
+
+    <SuccessPopup
+      :isOpen="showDeactivateSuccessPopup"
+      :title="deactivateSuccessTitle"
+      :message="deactivateSuccessMessage"
+      @close="showDeactivateSuccessPopup = false"
     />
   </div>
 </template>

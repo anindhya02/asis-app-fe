@@ -385,12 +385,23 @@ async function exportExcel() {
               </svg>
             </button>
             <div v-if="showCategoryMenu" class="category-menu">
-              <label v-for="opt in categoryOptions" :key="opt.id" class="cat-item">
-                <input
-                  type="checkbox"
+              <!-- Income group -->
+              <div class="cat-group-label">Pemasukan</div>
+              <label v-for="opt in categoryOptions.filter(o => o.type === 'INCOME')" :key="opt.id" class="cat-item">
+                <input type="checkbox"
                   :checked="selectedCategoryIds.includes(opt.id)"
-                  @change="toggleCategory(opt.id)"
-                />
+                  @change="toggleCategory(opt.id)" />
+                <span>{{ opt.label }}</span>
+              </label>
+
+              <div class="cat-divider" />
+
+              <!-- Expense group -->
+              <div class="cat-group-label">Pengeluaran</div>
+              <label v-for="opt in categoryOptions.filter(o => o.type === 'EXPENSE')" :key="opt.id" class="cat-item">
+                <input type="checkbox"
+                  :checked="selectedCategoryIds.includes(opt.id)"
+                  @change="toggleCategory(opt.id)" />
                 <span>{{ opt.label }}</span>
               </label>
             </div>
@@ -476,10 +487,12 @@ async function exportExcel() {
                 </template>
               </svg>
             </div>
-            <span class="card-lbl">Selisih</span>
-            <span class="card-val" :class="netClass">{{ formatAmount(parseAmount(report.netDifference)) }}</span>
-            <span class="card-hint" :class="isNetDeficit ? 'card-hint-out' : 'card-hint-net'">
-              {{ isNetDeficit ? 'Keuangan defisit' : 'Keuangan surplus' }}
+            <span class="card-lbl">Saldo Yayasan</span>
+            <span class="card-val" :class="parseAmount(report.closingBalance) >= 0 ? 'net-pos' : 'net-neg'">
+              {{ formatAmount(parseAmount(report.closingBalance)) }}
+            </span>
+            <span class="card-hint" :class="parseAmount(report.closingBalance) >= 0 ? 'card-hint-net' : 'card-hint-out'">
+              {{ parseAmount(report.closingBalance) >= 0 ? 'Saldo per akhir periode' : 'Saldo negatif' }}
             </span>
           </div>
         </div>
@@ -717,6 +730,21 @@ async function exportExcel() {
   border-radius: 12px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
   padding: 8px;
+}
+
+.cat-group-label {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #a1a1a1;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cat-divider {
+  height: 1px;
+  background: #e5e5e5;
+  margin: 6px 0;
 }
 
 .cat-item {
