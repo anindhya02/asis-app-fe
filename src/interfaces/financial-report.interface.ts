@@ -14,6 +14,7 @@ export interface FinancialReportDateRange {
 export interface FinancialReportCategoryOption {
   id: string
   label: string
+  type: 'INCOME' | 'EXPENSE'
 }
 
 export interface FinancialReportData {
@@ -26,6 +27,7 @@ export interface FinancialReportData {
   totalIncome: string | number
   totalExpense: string | number
   netDifference: string | number
+  closingBalance?: number | string
   selectedCategoryIds: string[]
   availableCategories: FinancialReportCategoryOption[]
   breakdown: FinancialReportBreakdownRow[]
